@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Car Counter - Deep Learning</title>
+
+    <!-- TensorFlow.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.2.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: linear-gradient(to right, #2c3e50, #4ca1af);
+            color: white;
+        }
+
+        .container {
+            background: white;
+            color: black;
+            width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        img {
+            max-width: 100%;
+            margin-top: 10px;
+        }
+
+        #result {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: darkblue;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Deep Learning Car Counter</h1>
+
+    <div class="container">
+        <input type="file" id="imageUpload" accept="image/*">
+        <br>
+        <img id="uploadedImage">
+        <p id="result">Car Count: 0</p>
+    </div>
+
+<script>
+    let model;
+
+    // Load COCO-SSD model
+    cocoSsd.load().then(function(loadedModel) {
+        model = loadedModel;
+        console.log("Model Loaded");
+    });
+
+    document.getElementById('imageUpload').addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        const reader = new FileReader();
+
+        reader.onload = function() {
+            const img = document.getElementById('uploadedImage');
+            img.src = reader.result;
+
+            img.onload = function() {
+                detectCars(img);
+            }
+        }
+
+        reader.readAsDataURL(file);
+    });
+
+    async function detectCars(img) {
+        const predictions = await model.detect(img);
+
+        let carCount = 0;
+
+        predictions.forEach(prediction => {
+            if (prediction.class === "car") {
+                carCount++;
+            }
+        });
+
+        document.getElementById("result").innerText =
+            "Car Count: " + carCount;
+    }
+</script>
+
+</body>
+</html>
